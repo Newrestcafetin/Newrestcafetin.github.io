@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador Newrest Confluent</title>
+    <style>
+        :root {
+            --navy: #002D62;
+            --accent: #004da8;
+            --glass: rgba(255, 255, 255, 0.92);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            /* Usamos fondo.jpg.jpg que es el que te funcionó */
+            background: url('images/fondo.jpg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+        }
+
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 20, 40, 0.4); z-index: -1;
+        }
+
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            padding: 25px 10px;
+            text-align: center;
+            border-bottom: 5px solid var(--navy);
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header-logos {
+            display: flex; justify-content: center; align-items: center;
+            gap: 30px; margin-bottom: 15px;
+        }
+
+        .logo-img {
+            height: 65px; width: auto;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .logo-img:hover { transform: scale(1.15); }
+
+        h1 { margin: 0; font-size: 1.6rem; color: var(--navy); text-transform: uppercase; font-weight: 900; }
+        .subtitle { color: var(--accent); font-size: 1rem; font-weight: bold; margin-bottom: 15px; letter-spacing: 1px; }
+
+        #searchInput {
+            width: 90%; max-width: 450px; padding: 14px 25px;
+            border: 2px solid var(--navy); border-radius: 50px;
+            font-size: 1rem; outline: none; transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #searchInput:focus { transform: scale(1.03); box-shadow: 0 0 15px rgba(0,45,98,0.4); }
+
+        .container { padding: 20px 15px; max-width: 650px; margin: 0 auto; }
+
+        .folder {
+            margin-bottom: 15px; background: var(--glass); border-radius: 12px;
+            overflow: hidden; border: 1px solid rgba(0,45,98,0.2);
+            transition: 0.3s;
+        }
+
+        .folder-header {
+            background: var(--navy); color: white; padding: 18px;
+            cursor: pointer; display: flex; justify-content: space-between;
+            font-weight: bold; text-transform: uppercase;
+        }
+
+        .folder-content { display: none; padding: 10px; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .folder.open .folder-content { display: block; }
+
+        .item {
+            background: white; margin-bottom: 8px; padding: 15px;
+            border-radius: 10px; border-left: 6px solid var(--navy);
+            transition: 0.2s;
+        }
+
+        .item:hover { transform: translateX(5px); background: #f0f5ff; }
+
+        .item-name { font-weight: 800; color: var(--navy); margin-bottom: 5px; text-transform: uppercase; font-size: 0.85rem; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; }
+        .p-base { font-size: 0.7rem; color: #777; }
+        .p-final { font-size: 1.05rem; font-weight: 900; color: #d35400; }
+
+        .cta-section { text-align: center; padding: 40px 0; }
+        .connect-btn {
+            display: inline-block; background: var(--navy); color: white;
+            padding: 20px 40px; border-radius: 50px; text-decoration: none;
+            font-weight: bold; text-transform: uppercase;
+            box-shadow: 0 8px 15px rgba(0,45,98,0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        footer { background: var(--navy); color: white; text-align: center; padding: 30px; font-size: 0.8rem; }
+
+        @media (max-width: 480px) { .logo-img { height: 50px; } h1 { font-size: 1.2rem; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-logos">
+        <!-- Probamos nombres duplicados como el fondo -->
+        <img src="images/newrest.png" onerror="this.src='images/newrest.png.png'" alt="Newrest" class="logo-img">
+        <img src="images/chef.png" onerror="this.src='images/chef.png.png'" alt="Chef" class="logo-img">
+    </div>
+    <h1>Newrest Confluent</h1>
+    <div class="subtitle">Buscador Oficial de Productos</div>
+    <input type="text" id="searchInput" placeholder="¿Qué deseas buscar?">
+</header>
+
+<div class="container" id="menu-container"></div>
+
+<div class="cta-section">
+    <a href="https://connect-eat.newrest.eu/confluent" target="_blank" class="connect-btn">Connect Eat Newrest</a>
+</div>
+
+<footer>
+    ©2026 Newrest Confluent | Costa Rica<br>
+    Precios con IVA incluido | Dudas: 6098-4515
+</footer>
+
+<script>
+const menuData = {
+    "Desayunos": [
+        ["DESAYUNO TIPICO", "₡1,628.00", "₡1,839.00"], ["DESAYUNO ECONOMICO", "₡1,050.00", "₡1,187.00"], ["PINTO 120G", "₡398.00", "₡450.00"], ["HUEVO 55G", "₡265.00", "₡300.00"], ["TORTILLA O PAN 37G", "₡88.00", "₡100.00"], ["QUESO O NATILLA 30G", "₡354.00", "₡400.00"], ["PLATANO O FRUTA 50G", "₡265.00", "₡300.00"], ["OMELET 120G", "₡465.00", "₡525.00"], ["EMBUTIDO 80G", "₡739.00", "₡835.00"], ["SALCHICHON O SALCHIPAPAS 80G", "₡442.00", "₡500.00"], ["HASHBROWN O PUPUSA 80G", "₡765.00", "₡865.00"], ["EMPANADAS DESAYUNO 120G", "₡690.00", "₡780.00"], ["PRENSADAS DESAYUNO 75G", "₡619.00", "₡700.00"], ["TORTILLA ALIÑADA 200G", "₡929.00", "₡1,050.00"], ["CHORREADA 200G", "₡1,044.00", "₡1,180.00"], ["WAFFLES CON FRUTAS 200G", "₡1,150.00", "₡1,300.00"], ["TOSTADAS CON JALEA Y QUESO 2 UN", "₡841.00", "₡950.00"], ["BURRITO DESAYUNO", "₡822.00", "₡929.00"], ["CROISSANT DESAYUNO", "₡509.00", "₡575.00"], ["ENGLISH MUFFIN", "₡861.00", "₡973.00"], ["PANCAKES", "₡431.00", "₡487.00"], ["SANDWICH DESAYUNO", "₡1,958.00", "₡2,212.00"], ["HUEVO FRITO 1 PORCION", "₡313.00", "₡354.00"], ["TAMAL 1 UNIDAD", "₡1,150.00", "₡1,300.00"]
+    ],
+    "Almuerzo": [
+        ["PROTEINA POLLO 120G", "₡973.00", "₡1,100.00"], ["PROTEINA RES 120G", "₡973.00", "₡1,100.00"], ["PROTEINA CERDO 120G", "₡973.00", "₡1,100.00"], ["PROTEINA PESCADO 120G", "₡973.00", "₡1,100.00"], ["ENLATADOS", "₡274.00", "₡310.00"], ["ALMUERZO POLLO", "₡2,480.00", "₡2,802.00"], ["ALMUERZO RES", "₡2,480.00", "₡2,802.00"], ["ALMUERZO CERDO", "₡2,480.00", "₡2,802.00"], ["ALMUERZO PESCADO", "₡2,480.00", "₡2,802.00"], ["ALMUERZO WRAP", "₡2,480.00", "₡2,802.00"], ["ALMUERZO ENSALADA", "₡2,480.00", "₡2,802.00"], ["ARROZ 150G", "₡265.00", "₡300.00"], ["FRIJOLES 80G", "₡212.00", "₡240.00"], ["PROTEINA 120G", "₡973.00", "₡1,100.00"], ["ENSALADA 90G", "₡310.00", "₡350.00"], ["GUARNICION 80G", "₡236.00", "₡267.00"], ["POSTRE 80G", "₡354.00", "₡400.00"], ["BEBIDA 250ML", "₡265.00", "₡300.00"]
+    ],
+    "Repostería": [
+        ["WRAP JAMON Y ROAST BEEF 220G", "₡1,681.42", "₡1,900.00"], ["WRAP DE POLLO Y VEGETALES 215G", "₡1,721.24", "₡1,945.00"], ["WRAP TO GO 220G", "₡1,880.53", "₡2,125.00"], ["SANDWICH CAPRESSE POLLO 253G", "₡1,681.42", "₡1,900.00"], ["SANDWICH CARNE 210G", "₡1,150.44", "₡1,300.00"], ["SANDWICH CROISSANT 120G", "₡650.44", "₡735.00"], ["SANDWICH JAMON 210G", "₡1,115.04", "₡1,260.00"], ["SANDWICH PAVO 200G", "₡1,115.04", "₡1,260.00"], ["SANDWICH TO GO 240G", "₡2,035.40", "₡2,300.00"], ["ENSALADA SUMMER TO GO 260G", "₡1,880.53", "₡2,125.00"], ["ENSALADA POLLO TO GO 275G", "₡2,035.40", "₡2,300.00"], ["ENSALADA CESAR 220G", "₡1,681.42", "₡1,900.00"], ["QUEQUE CUMPLEAÑOS (15 A 20 PERS)", "₡11,061.95", "₡12,500.00"], ["BROWNIE REPOSTERIA 85GR", "₡796.46", "₡900.00"], ["VASO DE FRUTAS 230G", "₡1,247.79", "₡1,410.00"], ["QUEQUE RED VELVET 200G", "₡1,150.44", "₡1,300.00"], ["CANASTA DE FRUTAS REPOSTERIA 240G", "₡1,327.43", "₡1,500.00"], ["TRES LECHE 160G", "₡752.21", "₡850.00"], ["TRENZA JAMON Y QUESO 150G", "₡707.96", "₡799.99"], ["CHEESECAKE 200G", "₡1,283.18", "₡1,449.99"], ["QUEQUE CASERO 200G", "₡575.22", "₡650.00"], ["PARFAIT DE PIÑA 310G", "₡1,721.24", "₡1,945.00"], ["EMPANADA DE POLLO 90G", "₡486.73", "₡550.00"], ["CALZONE DE PEPERONI 170G", "₡973.45", "₡1,100.00"], ["FLAUTA DE CARNE 130G", "₡814.16", "₡920.00"], ["QUEQUE CHOCOLATE 200G", "₡973.45", "₡1,100.00"], ["PAÑUELO CARNE 90G", "₡530.97", "₡600.00"], ["PAÑUELO PIZZERO 90G", "₡553.10", "₡625.00"], ["STRUDELL 80G", "₡420.35", "₡475.00"], ["TORTA CHILENA 200G", "₡743.36", "₡840.00"], ["CALZONE CAPRESE 170G", "₡929.20", "₡1,050.00"], ["ALFAJOR REPOSTERIA 60G", "₡557.52", "₡630.00"], ["ENCHILADA DE PAPA 200G", "₡752.21", "₡850.00"], ["PAÑUELO DULCE DE LECHE 120G", "₡530.97", "₡600.00"], ["QUEQUE BANANO 200G", "₡513.27", "₡580.00"], ["CROISSANT REPOSTERIA 100G", "₡575.22", "₡650.00"], ["EMPANADA DE CARNE 90G", "₡553.10", "₡625.00"], ["QUEQUE ZANAHORIA 200G", "₡840.71", "₡950.00"], ["GALLETAS ESPECIALES 70G", "₡619.47", "₡700.00"], ["MUFFIN CHISPAS CHOCOLATE 50G", "₡353.98", "₡400.00"], ["CANGREJO MANTEQUILLA 90G", "₡500.00", "₡565.00"], ["QUEQUE DE BANANO SABORES", "₡1,371.68", "₡1,550.00"], ["PATTY", "₡1,061.95", "₡1,200.00"], ["MINI DONA", "₡353.98", "₡400.00"], ["GALLETA CHOCO CHIPS 35GR", "₡300.00", "₡339.00"], ["ALFAJOR NAVIDEÑO", "₡500.00", "₡565.00"], ["BROWNIE NAVIDEÑO", "₡850.00", "₡960.50"], ["QUEQUE NAVIDEÑO", "₡1,500.00", "₡1,695.00"], ["QUEQUE ROMPOPE", "₡1,050.00", "₡1,186.50"]
+    ],
+    "Snacks": [
+        ["MADURITOS SOLDANZA 32G", "₡707.96", "₡799.99"], ["BANANAS SOLDANZA 32G", "₡707.96", "₡799.99"], ["PLATANITO LIMON SOLDANZA 32G", "₡707.96", "₡800.00"], ["PLATANITOS SALADITOS SOLDANZA 32G", "₡707.96", "₡800.00"], ["YUQUITAS SOLDANZA 32G", "₡707.96", "₡800.00"], ["BISCO LITE 100G", "₡1,371.68", "₡1,550.00"], ["QUESITOS 116 GR", "₡1,168.14", "₡1,320.00"], ["PALITOS AJONJOLI ACEITE OLIVA 50G", "₡1,371.68", "₡1,550.00"], ["PALITOS AJONJOLI ORIGINALES 50G", "₡1,371.68", "₡1,550.00"], ["PALITOS AJONJOLI SWEET 50G", "₡1,371.68", "₡1,550.00"], ["MANI BBQ PRO 80G", "₡884.96", "₡1,000.00"], ["MANI GARAPIÑADO PRO 80G", "₡884.96", "₡1,000.00"], ["MANI HORNEADO PRO 80G", "₡884.96", "₡1,000.00"], ["MANI JAPONES PICANTE PRO 80G", "₡884.96", "₡1,000.00"], ["MANI LIMON PRO 80G", "₡884.96", "₡1,000.00"], ["MANI SALADO PRO 80G", "₡884.96", "₡1,000.00"], ["MANI SALADO/PASAS PRO 80G", "₡884.96", "₡1,000.00"], ["TWISTER HOT 75G", "₡663.72", "₡750.00"], ["TWISTERS QUESO 75G", "₡663.72", "₡750.00"], ["MANI MIEL PRO 80G", "₡884.95", "₡999.99"], ["MENEITOS 56G", "₡615.04", "₡695.00"], ["YUQUITA LILIANA 65G", "₡619.47", "₡700.00"], ["PAPIOLA 75G", "₡929.20", "₡1,050.00"], ["MANTECADOS", "₡336.28", "₡380.00"], ["POP GRAINS DULCE SALADO 50G", "₡663.72", "₡750.00"], ["POP GRAINS QUESO 50G", "₡663.72", "₡750.00"], ["BIZCOCHOS 45G", "₡565.50", "₡639.02"], ["BISCO LITE 25G", "₡513.27", "₡580.00"], ["NUTRI PALITOS AJONJOLI 30G", "₡513.27", "₡580.00"], ["ROSQUILLA TRADICIONALES 30G", "₡513.27", "₡580.00"], ["TRONADITA 100G", "₡929.20", "₡1,050.00"], ["BIZCOCHOS 100G", "₡1,022.12", "₡1,155.00"], ["PICARITAS BARBACOA 75G", "₡619.47", "₡700.00"], ["PAPIOLA VERDE 30G", "₡391.50", "₡442.40"], ["PAPIOLA ROJA 30G", "₡391.50", "₡442.40"], ["CHICHARRITOS BARBACOA 15G", "₡353.98", "₡400.00"], ["CHICHARRITOS LIMON 15G", "₡353.98", "₡400.00"], ["PICARONA VERDE 75G", "₡650.44", "₡735.00"], ["BBQ KITTY 30G", "₡376.11", "₡425.00"], ["MAYONESA KITTY 30G", "₡376.11", "₡425.00"], ["CREMA CEBOLLA KITTY 30G", "₡376.11", "₡425.00"], ["KRONCHITOS KITTY 48G", "₡199.12", "₡225.01"], ["PAPA KITTY 30G", "₡309.73", "₡349.99"], ["ROSQUILLA TRADICIONALES 100G", "₡1,442.48", "₡1,630.00"], ["CHIRULITOS 48G", "₡353.98", "₡400.00"], ["PIZZEROLA 48G", "₡353.98", "₡400.00"], ["QUESITOS 48G", "₡353.98", "₡400.00"], ["TRONADITA 48G", "₡353.98", "₡400.00"], ["BOLITA DE QUESO 48G", "₡353.98", "₡400.00"], ["PAPA KITTY 18GR", "₡185.84", "₡210.00"], ["RUMBA PATACONES 60G", "₡663.72", "₡750.00"], ["YUQUITAS KITTY CHILE 37G", "₡199.12", "₡225.01"], ["YUQUITAS KITTY LIMON 37G", "₡199.12", "₡225.01"], ["CHICHARRITOS BBQ 35G", "₡1,022.12", "₡1,155.00"], ["CHICHARRITOS LIMON 35G", "₡1,022.12", "₡1,155.00"], ["KRONCHITOS 90G", "₡619.47", "₡700.00"], ["BRAVOS 100G", "₡929.20", "₡1,050.00"], ["PICARITAS BARBACOA 27G", "₡353.98", "₡400.00"], ["MENEITOS 20G", "₡353.98", "₡400.00"], ["PICARONA ROJA 25G", "₡353.98", "₡400.00"], ["PICARONA VERDE 25G", "₡353.98", "₡400.00"]
+    ],
+    "Dulces": [
+        ["CONFITES HALLOWEEN", "₡398.23", "₡450.00"], ["TAPITA NAVIDEÑA", "₡707.96", "₡799.99"], ["MINI TAPITAS", "₡885.00", "₡1,000.05"], ["MENTHOPLUS CEREZA 30G", "₡336.28", "₡380.00"], ["MENTHOPLUS MENTOL 30G", "₡336.28", "₡380.00"], ["MENTHOPLUS NEGRO 30G", "₡336.28", "₡380.00"], ["TRULULU LENGUAS 90G", "₡628.32", "₡710.00"], ["PASTILLA DE MENTA 20G", "₡163.72", "₡185.00"], ["PASTILLA VIOLETA 20G", "₡163.72", "₡185.00"], ["TRULULU AROS 90G", "₡557.52", "₡630.00"], ["TRULULU CLASICAS 90G", "₡557.52", "₡630.00"], ["TRULULU DINOS 90G", "₡557.52", "₡630.00"], ["TRULULU FRESITAS 90G", "₡557.52", "₡630.00"], ["TRULULU GUSANOS 90G", "₡557.52", "₡630.00"], ["TRULULU SANDIAS 90G", "₡557.52", "₡630.00"], ["TRULULU SPLASH 90G", "₡557.52", "₡630.00"], ["HALLS SURTIDO 30G", "₡398.23", "₡450.00"], ["TABLETA MILAN MENTA 35G", "₡606.19", "₡684.99"], ["TABLETA GUAYABITA 35G", "₡606.19", "₡684.99"], ["TUTTO CARAMELO 20G", "₡221.24", "₡250.00"], ["CAJETA TAPON C/GOMITA", "₡309.73", "₡350.00"], ["TUTTO SIN AZUCAR 20G", "₡752.21", "₡850.00"], ["HERSHEYS 42G", "₡973.45", "₡1,100.00"], ["CAJETA DE LECHE", "₡309.73", "₡350.00"], ["MARSHMELLOWS CON CHOCOLATE 35G", "₡309.73", "₡349.99"], ["KIT KAT DARK 42G", "₡796.46", "₡900.00"], ["KIT KAT WHITE 42G", "₡796.46", "₡900.00"], ["KITKAT 42G", "₡738.94", "₡835.00"], ["CRUNCH 44G", "₡672.57", "₡760.00"], ["CHOKOLITO FRESA 18G", "₡327.43", "₡370.00"], ["BRUNCHA CRUNCH 35G", "₡654.87", "₡740.00"], ["CHOYS ARROZ TOSTADO 50G", "₡530.97", "₡600.00"], ["CHOYS BLANCO/FULL 50G", "₡530.97", "₡600.00"], ["CHOYS MANI 50G", "₡530.97", "₡600.00"], ["MM MANI 50G", "₡884.96", "₡1,000.00"], ["SKITTLES CELESTE 62G", "₡1,115.04", "₡1,260.00"], ["SKITTLES MORADO 62G", "₡1,115.04", "₡1,260.00"], ["SKITTLES ROJO 62G", "₡1,115.04", "₡1,260.00"], ["MILKA EXTRA CACAO 100G", "₡1,088.50", "₡1,230.00"], ["MILKA HAPPY COW 100G", "₡1,088.50", "₡1,230.00"], ["MILKA RISO SOFFIATO 100G", "₡1,088.50", "₡1,230.00"], ["BON BON BLANCO ALFAJOR 60G", "₡486.73", "₡550.00"], ["BON BON DULCE LECHE ALFAJOR 60G", "₡486.73", "₡550.00"], ["TUTTO SIN AZUCAR 80G", "₡1,681.42", "₡1,900.00"], ["BARRA BON BON 48G", "₡707.96", "₡799.99"], ["MM ORIGINAL 48G", "₡796.46", "₡900.00"], ["MILKYWAY 58G", "₡818.58", "₡925.00"], ["SNICKER 48G", "₡862.83", "₡975.00"], ["SKICKERS ALMENDRA 48G", "₡818.58", "₡925.00"], ["TUTTO ORIGINAL 20G", "₡513.27", "₡580.00"], ["MILKA CASTAÑAS 55G", "₡818.58", "₡925.00"], ["MILKA FRESA 100G", "₡1,230.09", "₡1,390.00"], ["CONFITE MENTA 4G", "₡26.55", "₡30.00"], ["TWIX 45G", "₡884.96", "₡1,000.00"], ["TRITAPITA GALLITO 25G", "₡265.49", "₡300.00"], ["BON BON BLANCO 15G", "₡221.24", "₡250.00"], ["BON BON LECHE 15G", "₡221.24", "₡250.00"], ["WAFER TAPITA 29G", "₡265.48", "₡299.99"], ["MILKA CHOCO PAUSE 45G", "₡743.36", "₡840.00"], ["GUAYABITA GALLITO 10G", "₡125.00", "₡141.25"], ["HERSHEYS COOKIES AND CREAM 43g", "₡1,393.81", "₡1,575.01"]
+    ],
+    "Bebidas": [
+        ["AGUA H2O LIMA 600ML", "₡1,061.95", "₡1,200.00"], ["AGUA H2O TORONJA 600ML", "₡1,061.95", "₡1,200.00"], ["JUGO DE MANZANA 100% 250ML", "₡584.07", "₡660.00"], ["JUGO DE NARANJA 100% 250 ML", "₡584.07", "₡660.00"], ["ROMPOPE 250 ML", "₡929.20", "₡1,050.00"], ["JUGO DE NARANJA 12 OZ", "₡929.20", "₡1,050.00"], ["AGUA DE PIPA 12 OZ", "₡929.20", "₡1,050.00"], ["PEPSI 600ML", "₡796.46", "₡900.00"], ["JET BEBIDA ENERGIZANTE 600ML", "₡1,150.45", "₡1,300.01"], ["ALOE LIGTH 500ML", "₡1,548.67", "₡1,750.00"], ["ALOE 500ML", "₡1,393.81", "₡1,575.01"], ["MAXX ENERGY 350ML", "₡1,194.69", "₡1,350.00"], ["TOPPING COCO 150G", "₡911.51", "₡1,030.01"], ["TROPICAL MANGO 350ML", "₡584.07", "₡660.00"], ["JUGO NARANJA PP 250ML", "₡500.00", "₡565.00"], ["LECHE HOMOGENIZADA 250ML", "₡464.60", "₡525.00"], ["LECHE DESCREMADA 250ML", "₡464.60", "₡525.00"], ["TE BLANCO TROPICAL 500ML", "₡884.96", "₡1,000.00"], ["TE LIMON TROPICAL 500ML", "₡884.96", "₡1,000.00"], ["TROPICAL CERO KIWI 500ML", "₡884.96", "₡1,000.00"], ["TROPICAL TE MELOCOTON CERO 500ML", "₡884.96", "₡1,000.00"], ["TROPICAL TE VERDE 500ML", "₡884.96", "₡1,000.00"], ["POWERADE PONCHE FRUTAS 600ML", "₡973.45", "₡1,100.00"], ["POWERADE GRAPE ZERO 600ML", "₡973.45", "₡1,100.00"], ["POWERADE MIXED BERRY ZERO 600ML", "₡973.45", "₡1,100.00"], ["EVERVESS 600ML", "₡884.96", "₡1,000.00"], ["JUGO NARANJA PP 500ml", "₡796.46", "₡900.00"], ["LECHE PROTEINA CHOCOLATE 250ML", "₡973.45", "₡1,100.00"], ["LECHE PROTEINA FRESA 250ML", "₡973.45", "₡1,100.00"], ["COCA COLA ZERO 600 ML", "₡884.96", "₡1,000.00"], ["FANTA KOLITA 600 ML", "₡884.96", "₡1,000.00"], ["FANTA NARANJA 600 ML", "₡884.96", "₡1,000.00"], ["FANTA UVA 600 ML", "₡884.96", "₡1,000.00"], ["FRESCA 600 ML", "₡884.96", "₡1,000.00"], ["GINGER ALE 600 ML", "₡884.96", "₡1,000.00"], ["FURY ENERGY 500ML", "₡884.96", "₡1,000.00"], ["YOGURT DELIGURT ARANDANO 200ML", "₡619.47", "₡700.00"], ["YOGURT DELIGURT FRESA 200ML", "₡619.47", "₡700.00"], ["YOGURT DELIGURT FRUTAS 200ML", "₡619.47", "₡700.00"], ["LECHE CON AVENA 250ML", "₡486.73", "₡550.00"], ["TOPPING ARROZ 150ML", "₡884.96", "₡1,000.00"], ["TOPPING DE ARÁNDANO 150G", "₡884.96", "₡1,000.00"], ["TOPPING GRANOLA 150G", "₡884.96", "₡1,000.00"], ["POWERADE AVALANCHA 600ML", "₡973.45", "₡1,100.00"], ["MONSTER ORIGINAL 473ML", "₡1,535.40", "₡1,735.00"], ["FRESCOLECHE CHOCOLATE 250ML", "₡486.73", "₡550.00"], ["FRESCOLECHE FRESA 250ML", "₡486.73", "₡550.00"], ["FRESCOLECHE VAINILLA 250ML", "₡486.73", "₡550.00"], ["LATTE CAPPUCCINO 250ML", "₡1,141.59", "₡1,290.00"], ["LATTE MOCHA 250ML", "₡1,141.59", "₡1,290.00"], ["LATTE VAINILLA 250ML", "₡1,141.59", "₡1,290.00"], ["COCA COLA 355ML", "₡619.47", "₡700.00"], ["FANTA KOLITA 355ML", "₡619.47", "₡700.00"], ["FANTA NARANJA 355ML", "₡619.47", "₡700.00"], ["FANTA UVA 355ML", "₡619.47", "₡700.00"], ["FRESCA 355ML", "₡619.47", "₡700.00"], ["GINGER ALE 355ML", "₡619.47", "₡700.00"], ["COCA COLA LATA 354ML", "₡606.19", "₡684.99"], ["COCA COLA ZERO LATA 354ML", "₡606.19", "₡685.00"], ["COCA COLA MINI 237ML", "₡420.35", "₡475.00"], ["COCA COLA ZERO MINI 237ML", "₡420.35", "₡475.00"], ["COCA ZERO 355ML", "₡619.47", "₡700.00"], ["COCA COLA 600ML", "₡884.95", "₡999.99"], ["VALLE MANGO Y FRESA 300ML", "₡486.73", "₡550.00"], ["VALLE MANZANA 330ML", "₡486.73", "₡550.00"], ["HI-C FRUTAS 250ML", "₡500.00", "₡565.00"], ["HI-C MANZANA 250ML", "₡500.00", "₡565.00"], ["HI-C MELOCOTON 250ML", "₡500.00", "₡565.00"], ["HI-C PERA 250 ML", "₡500.00", "₡565.00"], ["HI-C UVA 250 ML", "₡500.00", "₡565.00"], ["HI-C TE LIMON 330 ML", "₡685.00", "₡774.05"], ["AGUA CRISTAL 600ML", "₡619.47", "₡700.00"], ["AGUA CRISTAL 355ML", "₡442.48", "₡500.00"], ["CAFE PEQUEÑO", "₡743.36", "₡840.00"], ["CAFE GRANDE", "₡1,486.73", "₡1,680.00"], ["TROPICAL FRUTAS 350ML", "₡584.07", "₡660.00"], ["CAFE FRÍO MOCHA", "₡1,061.95", "₡1,200.00"], ["CAFE FRIO VAINILLA", "₡1,061.95", "₡1,200.00"], ["CAFE FRIO CAPUCCINO", "₡1,061.95", "₡1,200.00"], ["SPARKLING", "₡796.40", "₡899.93"], ["JUGO 100% NARANJA 1L", "₡1,415.92", "₡1,599.99"]
+    ],
+    "Helados": [
+        ["MMMIO 70G", "₡1,061.95", "₡1,200.00"], ["CHOCOLETA 75G", "₡707.96", "₡799.99"], ["MINI SANDWICH CHOCOLATE 48G", "₡371.68", "₡420.00"], ["MINI SANDWICH VAINILLA 48G", "₡371.68", "₡420.00"], ["CREMOLETA FRESA 75G", "₡650.44", "₡735.00"], ["KRUNCHY KRIPS 75G", "₡707.96", "₡799.99"], ["CHOCOSNACK 60G", "₡398.23", "₡450.00"], ["SUNDAE CHOCOLATE 130G", "₡977.88", "₡1,105.00"], ["TRITS 100G", "₡1,022.12", "₡1,155.00"], ["SUPER CONO 70G", "₡663.72", "₡750.00"], ["CHOCOBIGGER 90G", "₡1,150.44", "₡1,300.00"], ["SUNDAE DE CARAMELO 130G", "₡977.87", "₡1,104.99"], ["CERO GRADOS 75G", "₡1,022.12", "₡1,155.00"], ["CONO DÍA DEL NIÑO 80GR", "₡442.48", "₡500.00"], ["VACA NEGRA", "₡1,327.43", "₡1,500.00"], ["HELADO EN VASO", "₡884.96", "₡1,000.00"], ["2 MINI SANDWICH", "₡663.72", "₡750.00"], ["2 SUPER CONO", "₡1,194.69", "₡1,350.00"], ["2 CREMOLETAS", "₡1,194.69", "₡1,350.00"]
+    ],
+    "Otros": [
+        ["VASO PEQUEÑO", "₡132.74", "₡150.00"], ["VASO GRANDE", "₡168.14", "₡190.00"], ["CONO SENCILLO", "₡761.06", "₡860.00"], ["EMPAQUE", "₡420.00", "₡474.60"], ["CUBIERTOS", "₡327.43", "₡370.00"]
+    ]
+};
+
+const cont = document.getElementById('menu-container');
+const sInp = document.getElementById('searchInput');
+
+function render(f = "") {
+    cont.innerHTML = "";
+    Object.entries(menuData).forEach(([cat, itm]) => {
+        const filt = itm.filter(i => i[0].toLowerCase().includes(f.toLowerCase()));
+        if (filt.length > 0) {
+            const div = document.createElement('div');
+            div.className = 'folder' + (f ? ' open' : '');
+            div.innerHTML = `<div class="folder-header" onclick="this.parentElement.classList.toggle('open')"><span>${cat}</span><span>▼</span></div>
+                <div class="folder-content">${filt.map(i => `<div class="item"><div class="item-name">${i[0]}</div>
+                <div class="price-row"><span class="p-base">${i[1]} s/IVA</span><span class="p-final">${i[2]}</span></div></div>`).join('')}</div>`;
+            cont.appendChild(div);
+        }
+    });
+}
+sInp.addEventListener('input', e => render(e.target.value));
+render();
+</script>
+</body>
+</html>
